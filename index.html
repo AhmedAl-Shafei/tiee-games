@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TIEE Games</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f5f2ec;color:#182c3d;font:17px/1.45 system-ui}main{max-width:570px;margin:auto;padding:22px}header{background:linear-gradient(120deg,#551332,#90254c);color:white;padding:22px;border-radius:22px;margin-bottom:16px}small{font-weight:700;letter-spacing:2px;color:#f5d491}h1,h2{line-height:1.14;letter-spacing:-.035em;margin:13px 0}button,article{display:block;width:100%;text-align:left;border:1px solid #dedad4;padding:17px;background:white;border-radius:14px;margin:10px 0;color:inherit;font:inherit}button{cursor:pointer;font-weight:650}button:active,button:hover{background:#e2f3ef}b{color:#00736d;float:right}strong{color:#812347}#msg{color:#951c38}p{margin:8px 0}.go{background:#006b69;color:white;text-align:center}.go:hover{background:#125653}</style>
+<main><header><small>QU · GOLDEN JUBILEE</small><h1 id="title">TIEE Games</h1><div id="player">TIEE / Team pilot</div></header><div id="msg" role="status"></div><section id="game"></section><section id="board"></section></main>
+<script>
+const questions=[["Hourly Brain Buzzer","A clock strikes 6 times in 5 seconds at equal intervals. How long for 12 strikes?",["10 seconds","11 seconds","12 seconds"],1,"Six strikes span five gaps. Twelve strikes span eleven gaps."],["Innovation Quest","Checkpoint 01 · Each letter moved forward one place. Decode CPBU to find the next exhibit.",["BOAT","BOLT","PORT"],0,"Shift each letter back one place. Now head to Mini Monaco."],["Mini Monaco","Which change helps a foil boat carry more coins before water spills in?",["Punch a hole in the base","Crush it into a ball","Shape a wide hull with high sides"],2,"A roomy hull can displace more water before flooding, supporting more weight."],["AI vs. Human","Catch the AI mistake. A chatbot says a 20% price rise followed by a 20% cut restores the original price. What happens to QAR 100?",["QAR 100","QAR 96","QAR 80"],1,"The discount applies to QAR 120. Subtract QAR 24 to get QAR 96."]]
+const $=id=>document.getElementById(id),offline=true,screenOnly=false
+let token='',alias='Your score',scores={},busy=false
+async function play(i=null,j=null){
+if(busy)return;busy=true
+try{
+if(offline){if(i!==null)scores[i]??=questions[i][3]===j?100:0}
+$('msg').textContent=''
+$('player').textContent=alias+' · '+Object.values(scores).reduce((a,b)=>a+b,0)+' / 400 pts'
+if(i===null)menu()
+else{let q=questions[i];$('game').innerHTML='<article><strong>'+q[0]+'</strong><h2>'+(scores[i]?'+100 points':'No points this round')+'</h2><p>'+q[2][q[3]]+'</p>'+q[4]+'</article><button class="go" onclick="menu()">Back to games →</button>';rank()}
+}catch{$('msg').innerHTML='Please try again.<button onclick="play()">Retry</button>'}finally{busy=false}}
+function menu(){let done=Object.keys(scores).length;$('game').innerHTML='<h2>'+(done===4?'All four complete!':'Choose a challenge')+'</h2><p>100 points per game · Individual scores only</p>'+questions.map((q,i)=>'<button onclick="ask('+i+')" '+(i in scores?'disabled':'')+'><b>'+(i in scores?scores[i]+' pts':'→')+'</b>'+q[0]+'</button>').join('')+(offline?'<button onclick="scores={};play()">Play again</button>':'')}
+function ask(i){let q=questions[i];$('game').innerHTML='<strong>'+q[0]+'</strong><h2>'+q[1]+'</h2>'+q[2].map((a,j)=>'<button onclick="play('+i+','+j+')">'+a+'</button>').join('')+'<button onclick="menu()">← All games</button>'}
+function rank(){}
+play()
+</script></html>
