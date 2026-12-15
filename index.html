@@ -1,21 +1,72 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TIEE Games</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f5f2ec;color:#182c3d;font:17px/1.45 system-ui}main{max-width:570px;margin:auto;padding:22px}header{background:linear-gradient(120deg,#551332,#90254c);color:white;padding:22px;border-radius:22px;margin-bottom:16px}small{font-weight:700;letter-spacing:2px;color:#f5d491}h1,h2{line-height:1.14;letter-spacing:-.035em;margin:13px 0}button,article{display:block;width:100%;text-align:left;border:1px solid #dedad4;padding:17px;background:white;border-radius:14px;margin:10px 0;color:inherit;font:inherit}button{cursor:pointer;font-weight:650}button:active,button:hover{background:#e2f3ef}b{color:#00736d;float:right}strong{color:#812347}#msg{color:#951c38}p{margin:8px 0}.go{background:#006b69;color:white;text-align:center}.go:hover{background:#125653}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#f5f2ec;color:#182c3d;font:17px/1.45 system-ui}main{max-width:570px;margin:auto;padding:22px}header{background:linear-gradient(120deg,#551332,#90254c);color:white;padding:22px;border-radius:22px;margin-bottom:16px}small{font-weight:700;letter-spacing:2px;color:#f5d491}h1,h2{line-height:1.14;letter-spacing:-.035em;margin:13px 0}button,article{display:block;width:100%;text-align:left;border:1px solid #dedad4;padding:17px;background:white;border-radius:14px;margin:10px 0;color:inherit;font:inherit}button{cursor:pointer;font-weight:650}button:active,button:hover{background:#e2f3ef}b{color:#00736d;float:right}strong{color:#812347}#msg{color:#951c38}p{margin:8px 0}.go{background:#006b69;color:white;text-align:center}.go:hover{background:#125653}button:disabled{cursor:default;background:#efede9}button:focus-visible,summary:focus-visible{outline:3px solid #00736d}
+.pick{display:flex;gap:10px}.pick button{text-align:center;padding:15px 6px}
+figure{position:relative;margin:9px 0;background:white;border-radius:13px;overflow:hidden}
+figure img{display:block;width:100%;max-height:34vh;object-fit:contain;background:#142a3b;cursor:zoom-in}
+figure span{position:absolute;top:6px;left:6px;padding:3px 10px;background:#142a3b;color:white;border-radius:9px;font-weight:bold}
+blockquote{margin:0;padding:16px 16px 16px 50px;font:19px/1.4 Georgia,serif}
+details,footer{font-size:15px;margin:12px 0}summary,a{cursor:pointer;color:#00605a}footer{line-height:1.6}
+.feature{background:#e1f3ee;border-color:#99cfc1}.feature em{display:block;font:normal 15px system-ui;margin-top:6px}
+progress{width:100%;accent-color:#00736d;height:9px}h2{font-size:24px}
+</style>
 <main><header><small>QU · GOLDEN JUBILEE</small><h1 id="title">TIEE Games</h1><div id="player">TIEE / Team pilot</div></header><div id="msg" role="status"></div><section id="game"></section><section id="board"></section></main>
 <script>
-const questions=[["Hourly Brain Buzzer","A clock strikes 6 times in 5 seconds at equal intervals. How long for 12 strikes?",["10 seconds","11 seconds","12 seconds"],1,"Six strikes span five gaps. Twelve strikes span eleven gaps."],["Innovation Quest","Checkpoint 01 · Each letter moved forward one place. Decode CPBU to find the next exhibit.",["BOAT","BOLT","PORT"],0,"Shift each letter back one place. Now head to Mini Monaco."],["Mini Monaco","Which change helps a foil boat carry more coins before water spills in?",["Punch a hole in the base","Crush it into a ball","Shape a wide hull with high sides"],2,"A roomy hull can displace more water before flooding, supporting more weight."],["AI vs. Human","Catch the AI mistake. A chatbot says a 20% price rise followed by a 20% cut restores the original price. What happens to QAR 100?",["QAR 100","QAR 96","QAR 80"],1,"The discount applies to QAR 120. Subtract QAR 24 to get QAR 96."]]
-const $=id=>document.getElementById(id),offline=true,screenOnly=false
+const questions=[["Hourly Brain Buzzer", "A clock strikes 6 times in 5 seconds at equal intervals. How long for 12 strikes?", ["10 seconds", "11 seconds", "12 seconds"], 1, "Six strikes span five gaps. Twelve strikes span eleven gaps."], ["Innovation Quest", "Checkpoint 01 · Each letter moved forward one place. Decode CPBU to find the next exhibit.", ["BOAT", "BOLT", "PORT"], 0, "Shift each letter back one place. Now head to Mini Monaco."], ["Mini Monaco", "Which change helps a foil boat carry more coins before water spills in?", ["Punch a hole in the base", "Crush it into a ball", "Shape a wide hull with high sides"], 2, "A roomy hull can displace more water before flooding, supporting more weight."], ["Writing", "Which passage did AI write?", ["A", "B"], 1, "A comes from John Muir’s The Yosemite. Imitating his voice was part of the challenge. B was written for this game by OpenAI’s GPT-6.", ["Climbing these grand trees, especially when they are waving and singing in worship in wind-storms, is a glorious experience.", "In a gale the pine is a fine place to sit. The whole mountain seems to swing beneath your boots."]], ["Photography", "Which river scene was generated by AI?", ["A", "B"], 0, "A was generated with FLUX.1 Pro. The prompt asked for a river, pines, rocks and a house on the right. B is Rennett Stowe’s photograph of the Merced River in Yosemite.", [0, 1]], ["Art", "Which landscape was generated by AI?", ["A", "B"], 1, "A is Albert Bierstadt’s Merced River, Yosemite Valley (1866). B was made with HiDream I1 Dev. Its prompt explicitly asked for a landscape reminiscent of Bierstadt.", [2, 3]], ["Which AI?", "Which AI generated this valley?", ["FLUX.2 Pro", "Imagen 3", "DALL·E 3"], 1, "VulcanSphere used Google Imagen 3. The prompt also mentioned Bierstadt. Compare how the two models handled the light.", [4], "Google developed this model."], ["Which AI?", "Which AI made this mountain poster?", ["FLUX.2 Pro", "Imagen 3", "DALL·E 3"], 0, "The creator recorded FLUX.2 Pro as the model. The prompt specified a winding stone path, wildflowers and tall pines.", [5], "This model comes from Black Forest Labs."], ["Which AI?", "Which AI wrote this two-line poem?", ["Gemini", "Claude", "GPT-6"], 2, "OpenAI’s GPT-6 wrote these lines for TIEE Games. A style can be imitated. The creation record is much stronger evidence than a guess.", ["The river slips a mountain in its pocket.<br>One thrown stone, and out it falls."], "The writer was an OpenAI model."]]
+const assets=["e/ed/Scenic_Forest_Valley_in_the_Late_Afternoon_%28FLUX.1%29.jpg", "7/77/Merced_River_in_Yosemite_Valley_%283042616736%29.jpg", "d/d6/Bierstadt_Albert_Merced_River_Yosemite_Valley.jpg", "1/16/Scenic_Valley_in_the_Afternoon_%28HiDream-I1-Dev%29.webp", "b/b0/Scenic_Valley_in_the_Afternoon_%28Imagen_3.0_001_model%29.jpg", "7/7c/The_Path_to_the_Mountain_%28FLUX.2_Pro%29.webp"]
+const $=id=>document.getElementById(id),offline=true,screenOnly=location.hash==='#board'
 let token='',alias='Your score',scores={},busy=false
 async function play(i=null,j=null){
 if(busy)return;busy=true
 try{
 if(offline){if(i!==null)scores[i]??=questions[i][3]===j?100:0}
 $('msg').textContent=''
-$('player').textContent=alias+' · '+Object.values(scores).reduce((a,b)=>a+b,0)+' / 400 pts'
+$('player').textContent=alias+' · '+Object.values(scores).reduce((a,b)=>a+b,0)+' / 900 pts'
 if(i===null)menu()
-else{let q=questions[i];$('game').innerHTML='<article><strong>'+q[0]+'</strong><h2>'+(scores[i]?'+100 points':'No points this round')+'</h2><p>'+q[2][q[3]]+'</p>'+q[4]+'</article><button class="go" onclick="menu()">Back to games →</button>';rank()}
-}catch{$('msg').innerHTML='Please try again.<button onclick="play()">Retry</button>'}finally{busy=false}}
-function menu(){let done=Object.keys(scores).length;$('game').innerHTML='<h2>'+(done===4?'All four complete!':'Choose a challenge')+'</h2><p>100 points per game · Individual scores only</p>'+questions.map((q,i)=>'<button onclick="ask('+i+')" '+(i in scores?'disabled':'')+'><b>'+(i in scores?scores[i]+' pts':'→')+'</b>'+q[0]+'</button>').join('')+(offline?'<button onclick="scores={};play()">Play again</button>':'')}
-function ask(i){let q=questions[i];$('game').innerHTML='<strong>'+q[0]+'</strong><h2>'+q[1]+'</h2>'+q[2].map((a,j)=>'<button onclick="play('+i+','+j+')">'+a+'</button>').join('')+'<button onclick="menu()">← All games</button>'}
+else reveal(i)
+}catch{$('msg').innerHTML='Connection lost. Check Wi-Fi.<button onclick="play()">Reconnect</button>'}finally{busy=false}}
+function show(html){
+ $('game').innerHTML=html
+ window.scrollTo(0,0)
+}
+function menu(){
+ let n=Object.keys(scores).length,k=questions.findIndex((q,i)=>i>=3&&!(i in scores))
+ let finale=questions.findIndex((q,i)=>i>=6&&!(i in scores))
+ let pts=Object.entries(scores).reduce((sum,[i,v])=>sum+(i>=3?v:0),0)
+ show('<h2>'+(n===9?'All nine complete!':'Choose a challenge')+'</h2><p>'+n+' of 9 answered · 100 points each</p><progress max="9" value="'+n+'"></progress>'+
+ '<button class="feature" '+(k<0?'disabled':'onclick="ask('+k+')"')+'><b>'+(k<0?pts+' / 600':(k-3)+' / 6 →')+'</b>AI vs. Human<em>Writing, photos & art · Then guess the AI</em></button>'+
+ (finale>k&&k>=3?'<button onclick="ask('+finale+')"><b>→</b>Jump to “Which AI?”</button>':'')+
+ questions.slice(0,3).map((q,i)=>'<button onclick="ask('+i+')" '+(i in scores?'disabled':'')+'><b>'+(i in scores?scores[i]+' pts':'→')+'</b>'+q[0]+'</button>').join('')+
+ (offline?'<button onclick="scores={};play()">Play again</button>':'')+'<footer>Image rounds need internet. Tap an image to enlarge it. '+(offline?'Individual scores only.':'')+'</footer>')
+}
+const base='https://upload.wikimedia.org/wikipedia/commons/'
+function media(i){
+ return (questions[i][5]||[]).map((x,j)=>{
+ let label=questions[i][5].length===2?'AB'[j]:''
+ let path=assets[x],url=base+path
+ return '<figure>'+(label?'<span>'+label+'</span>':'')+(typeof x==='string'?'<blockquote>'+x+'</blockquote>':
+ '<a href="'+url+'" target="_blank" rel="noopener"><img alt="Landscape '+label+' · Open full image" src="'+base+'thumb/'+path+'/960px-'+path.split('/').pop()+'" onerror="retry(this)"></a>')+'</figure>'
+ }).join('')
+}
+function retry(img){
+ if(!img.dataset.tried){img.dataset.tried=1;img.src=img.parentNode.href;return}
+ img.parentNode.innerHTML='Image unavailable. Open original ↗'
+}
+function ask(i){
+ if(busy||i in scores)return
+ let q=questions[i]
+ show('<strong>'+(i>=3?'AI vs. Human · '+(i-2)+' / 6 · ':'')+q[0]+'</strong><h2>'+q[1]+'</h2>'+media(i)+
+ (q[6]?'<details><summary>Show a clue</summary>'+q[6]+'</details>':'')+
+ '<div class="'+(i>=3?'pick':'')+'">'+q[2].map((a,j)=>'<button onclick="play('+i+','+j+')">'+(i>=3&&i<6?(i===3?'Passage ':'Image '):'')+a+'</button>').join('')+'</div>'+back)
+}
+const back='<button onclick="menu()">← All games</button>'
+function link(url,name){return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>'}
+function reveal(i){
+ let q=questions[i],next=i>=3?questions.findIndex((v,j)=>j>i&&!(j in scores)):-1
+ let sources=i===3?link('https://www.gutenberg.org/cache/epub/7091/pg7091-images.html','John Muir, The Yosemite'):i>=4&&i<=7?q[5].map((x,j)=>link('https://commons.wikimedia.org/wiki/File:'+assets[x].split('/').pop(),(q[5].length===2?'AB'[j]+' · ':'')+(x===1?'Rennett Stowe':x===2?'Albert Bierstadt':'VulcanSphere'))).join(' / ')+(i===4?' · '+link('https://creativecommons.org/licenses/by/2.0/','Photo CC BY 2.0'):''):''
+ show('<article><strong>'+(scores[i]?'Correct · +100 points':'No points this round')+'</strong><h2>'+(i>=3?'Answer · ':'')+q[2][q[3]]+'</h2>'+q[4]+'<footer>'+sources+'</footer></article>'+
+ (next>=0?'<button class="go" onclick="ask('+next+')">'+(next===6?'Guess the AI': 'Next round')+' →</button>':'')+back+media(i))
+ rank()
+}
 function rank(){}
 play()
 </script></html>
