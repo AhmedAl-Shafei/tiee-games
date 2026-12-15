@@ -7,7 +7,13 @@ figure span{position:absolute;top:6px;left:6px;padding:3px 10px;background:#142a
 blockquote{margin:0;padding:16px 16px 16px 50px;font:19px/1.4 Georgia,serif}
 details,footer{font-size:15px;margin:12px 0}summary,a{cursor:pointer;color:#00605a}footer{line-height:1.6}
 .feature{background:#e1f3ee;border-color:#99cfc1}.feature em{display:block;font:normal 15px system-ui;margin-top:6px}
-progress{width:100%;accent-color:#00736d;height:9px}h2{font-size:24px}
+progress{display:block;width:100%;appearance:none;border:none;border-radius:1em;overflow:hidden;height:.58em;background:#16344722;accent-color:#00736d}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--fill,#00736d);border-radius:1em}
+progress::-moz-progress-bar{background:var(--fill,#00736d);border-radius:1em}
+#player progress{--fill:#ffda85;height:14px;margin-top:10px;background:#ffffff38}
+.score{width:40%}.meter{display:flex;align-items:center;gap:.55em}.meter span{min-width:3ch;text-align:right}.meter progress{flex:1;min-width:0}
+@media(max-width:480px){main{padding:12px}.meter{display:block}.meter progress{margin-top:4px}td,th{padding:9px 4px}.score{width:30%}table{font-size:15px}}h2{font-size:24px}
 input{display:block;width:100%;padding:14px;font:inherit;border-radius:12px;border:1px solid #86858a;margin:7px 0 14px}table{border-spacing:0 6px;width:100%;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:11px 5px}td{font-weight:700;background:white}td:first-child{border-radius:10px 0 0 10px;padding-left:10px}td:last-child{border-radius:0 10px 10px 0}th,#fresh{font-size:14px;color:#52606c}.first td{background:#ffe6a8}.you td{background:#b6efdf}.project main{max-width:1040px;font-size:clamp(16px,2.2vw,30px)}.project th{font-size:.83em}.project td{padding:12px 1vw}#board{margin-top:24px}
 </style>
 <main><header><small>QU · GOLDEN JUBILEE</small><h1 id="title">TIEE Games</h1><div id="player">TIEE / Team pilot</div></header><div id="msg" role="status"></div><section id="game"></section><section id="board"></section></main>
@@ -34,6 +40,9 @@ function join(){
  if(!name){$('msg').textContent='Please enter your first name.';return}
  play(null,null,name)}
 }
+function scoreBar(value){
+ return '<progress aria-label="Points out of 900" max="900" value="'+Number(value)+'"></progress>'
+}
 async function play(i=null,j=null,name=null){
  if(busy)return
  busy=true
@@ -56,7 +65,9 @@ async function play(i=null,j=null,name=null){
  let saved=false
  try{saved=localStorage.tieePilot1===token}catch{}
  $('msg').textContent=saved?'':'Keep this tab open. Your browser could not save this session.'
- $('player').textContent=alias+' · '+Object.values(scores).reduce((a,b)=>a+b,0)+' / 900 pts'
+ const points=Object.values(scores).reduce((a,b)=>a+b,0)
+ $('player').textContent=alias+' · '+points+' / 900 pts'
+ $('player').insertAdjacentHTML('beforeend',scoreBar(points))
  if(i===null){menu();rank()}else reveal(i)
  }catch{
  $('msg').innerHTML='Could not confirm your score. Check the connection. <button id="retry">Try again</button>'
@@ -71,7 +82,7 @@ function menu(){
  let n=Object.keys(scores).length,k=questions.findIndex((q,i)=>i>=3&&!(i in scores))
  let finale=questions.findIndex((q,i)=>i>=6&&!(i in scores))
  let pts=Object.entries(scores).reduce((sum,[i,v])=>sum+(i>=3?v:0),0)
- show('<h2>'+(n===9?'All nine complete!':'Choose a challenge')+'</h2><p>'+n+' of 9 answered · 100 points each</p><progress max="9" value="'+n+'"></progress>'+
+ show('<h2>'+(n===9?'All nine complete!':'Choose a challenge')+'</h2><p>'+n+' of 9 answered · 100 points each</p>'+
  '<button class="feature" '+(k<0?'disabled':'onclick="ask('+k+')"')+'><b>'+(k<0?pts+' / 600':(k-3)+' / 6 →')+'</b>AI vs. Human<em>Writing, photos & art · Then guess the AI</em></button>'+
  (finale>k&&k>=3?'<button onclick="ask('+finale+')"><b>→</b>Jump to “Which AI?”</button>':'')+
  questions.slice(0,3).map((q,i)=>'<button onclick="ask('+i+')" '+(i in scores?'disabled':'')+'><b>'+(i in scores?scores[i]+' pts':'→')+'</b>'+q[0]+'</button>').join('')+
@@ -117,8 +128,8 @@ async function rank(){
  const status=rows.length+(rows.length===1?' player · ':' players · ')+rows.filter(r=>r.played===9).length+' finished'
  if(screenOnly)$('player').textContent=status
  $('board').innerHTML=title+'<div id="fresh">Updated '+new Date().toLocaleTimeString()+'</div>'+
- (rows.length?'<table><thead><tr><th>Rank</th><th>Player ID</th><th>Points</th><th>Played</th></tr></thead><tbody>'+
- (screenOnly?rows:rows.slice(0,5)).map(r=>'<tr class="'+(r.player_id===number?'you':r.place===1&&r.points?'first':'')+'"><td>#'+Number(r.place)+'</td><td>'+Number(r.player_id)+(r.player_id===number?' · You':'')+'</td><td>'+Number(r.points)+'</td><td>'+Number(r.played)+'/9</td></tr>').join('')+'</tbody></table>':'<article>Waiting for the first player…</article>')+
+ (rows.length?'<table><thead><tr><th>Rank</th><th>Player ID</th><th>Points / 900</th><th>Played</th></tr></thead><tbody>'+
+ (screenOnly?rows:rows.slice(0,5)).map(r=>'<tr class="'+(r.player_id===number?'you':r.place===1&&r.points?'first':'')+'"><td>#'+Number(r.place)+'</td><td>'+Number(r.player_id)+(r.player_id===number?' · You':'')+'</td><td class="score"><div class="meter"><span>'+Number(r.points)+'</span>'+scoreBar(r.points)+'</div></td><td>'+Number(r.played)+'/9</td></tr>').join('')+'</tbody></table>':'<article>Waiting for the first player…</article>')+
  (screenOnly?'<footer>Equal scores share a rank. · <a href="./">Join the game</a></footer>':'<a href="?board" target="_blank">Full leaderboard</a>')
  }catch{
  const alert=$('fresh')||$('board')
